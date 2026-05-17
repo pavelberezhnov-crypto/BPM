@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPMN TO-BE — Столярное производство</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0e0f11;
+  --surface: #16181c;
+  --surface2: #1e2128;
+  --border: #2a2d35;
+  --border2: #363a45;
+  --text: #e8eaf0;
+  --text2: #8b909e;
+  --text3: #555b6a;
+  --accent: #f0a500;
+  --teal: #2dd4a0;
+  --teal-dim: #1a3d30;
+  --blue: #4da6ff;
+  --blue-dim: #152340;
+  --purple: #a78bfa;
+  --purple-dim: #231a3a;
+  --amber: #fbbf24;
+  --amber-dim: #2d200a;
+  --red: #f87171;
+  --red-dim: #2d1010;
+  --gray: #94a3b8;
+  --gray-dim: #1c2030;
+  --green: #4ade80;
+  --green-dim: #0f2a1a;
+  --orange: #fb923c;
+  --orange-dim: #2d1500;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+}
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; color: var(--accent); white-space: nowrap; }
+nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+nav a { color: var(--text2); text-decoration: none; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; transition: all 0.15s; white-space: nowrap; }
+nav a:hover { color: var(--text); background: var(--surface2); }
+nav a.active { color: var(--accent); background: rgba(240,165,0,0.08); }
+.badge { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); margin-left: auto; white-space: nowrap; }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+.hero { padding: 56px 0 40px; border-bottom: 1px solid var(--border); }
+.hero-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 14px; }
+.hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: 52px; letter-spacing: 2px; line-height: 1.1; margin-bottom: 14px; }
+.hero h1 span { color: var(--accent); }
+.hero p { color: var(--text2); max-width: 640px; font-size: 15px; line-height: 1.7; }
+.hero-meta { display: flex; gap: 32px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.meta-item { display: flex; flex-direction: column; gap: 3px; }
+.meta-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+.meta-value { font-size: 14px; font-weight: 500; }
+
+/* CHANGELOG */
+.changelog {
+  background: rgba(240,165,0,0.05);
+  border: 1px solid rgba(240,165,0,0.2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin: 24px 0 0;
+}
+.changelog-title { font-size: 11px; color: var(--accent); font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.changelog-item { display: flex; gap: 10px; font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+.changelog-item::before { content: '↳'; color: var(--accent); flex-shrink: 0; }
+
+main { padding-bottom: 80px; }
+
+.section { padding-top: 56px; scroll-margin-top: 56px; }
+.section-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.section-num { font-family: 'Bebas Neue', sans-serif; font-size: 64px; line-height: 1; color: var(--border2); min-width: 56px; }
+.section-info { flex: 1; }
+.section-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+.section-title { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 1px; margin-bottom: 6px; }
+.section-desc { color: var(--text2); font-size: 13px; max-width: 700px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; }
+.legend-item { display: flex; align-items: center; gap: 7px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.legend-text { font-size: 12px; color: var(--text2); }
+
+.diagram-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 36px; }
+.diagram-toolbar { padding: 10px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; background: var(--surface2); }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-r { background: #ff5f57; } .dot-y { background: #ffbd2e; } .dot-g { background: #28c840; }
+.diagram-name { margin-left: 8px; font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.diagram-body { padding: 24px; overflow-x: auto; }
+
+.bpmn-pool { display: flex; flex-direction: column; border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.pool-label { padding: 5px 14px; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+.pool-content { padding: 14px 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--border); }
+
+.c-teal .pool-label { background: var(--teal-dim); color: var(--teal); border-bottom: 1px solid rgba(45,212,160,0.2); }
+.c-teal .pool-content { background: rgba(45,212,160,0.03); }
+.c-blue .pool-label { background: var(--blue-dim); color: var(--blue); border-bottom: 1px solid rgba(77,166,255,0.2); }
+.c-blue .pool-content { background: rgba(77,166,255,0.03); }
+.c-purple .pool-label { background: var(--purple-dim); color: var(--purple); border-bottom: 1px solid rgba(167,139,250,0.2); }
+.c-purple .pool-content { background: rgba(167,139,250,0.03); }
+.c-amber .pool-label { background: var(--amber-dim); color: var(--amber); border-bottom: 1px solid rgba(251,191,36,0.2); }
+.c-amber .pool-content { background: rgba(251,191,36,0.03); }
+.c-red .pool-label { background: var(--red-dim); color: var(--red); border-bottom: 1px solid rgba(248,113,113,0.2); }
+.c-red .pool-content { background: rgba(248,113,113,0.03); }
+.c-gray .pool-label { background: var(--gray-dim); color: var(--gray); border-bottom: 1px solid rgba(148,163,184,0.2); }
+.c-gray .pool-content { background: rgba(148,163,184,0.03); }
+.c-green .pool-label { background: var(--green-dim); color: var(--green); border-bottom: 1px solid rgba(74,222,128,0.2); }
+.c-green .pool-content { background: rgba(74,222,128,0.03); }
+.c-orange .pool-label { background: var(--orange-dim); color: var(--orange); border-bottom: 1px solid rgba(251,146,60,0.2); }
+.c-orange .pool-content { background: rgba(251,146,60,0.03); }
+
+.task { background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 9px 12px; min-width: 130px; max-width: 200px; }
+.task-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.task-sub { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.task-tag { display: inline-block; margin-top: 5px; font-size: 9px; padding: 2px 6px; border-radius: 3px; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+.task.new { border-color: rgba(240,165,0,0.4); }
+.task.new .task-title::after { content: ' ✦'; color: var(--accent); font-size: 9px; }
+
+.gw { width: 36px; height: 36px; background: var(--surface2); border: 1px solid var(--border2); transform: rotate(45deg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.gw-inner { transform: rotate(-45deg); font-size: 14px; font-weight: 700; color: var(--text2); }
+
+.arr { color: var(--text3); font-size: 16px; flex-shrink: 0; }
+.arr-labeled { display: flex; flex-direction: column; align-items: center; gap: 1px; flex-shrink: 0; }
+.arr-labeled span { font-size: 9px; color: var(--text3); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+
+.datastore { background: var(--surface2); border: 1px solid var(--border2); border-bottom: 3px double var(--border2); border-radius: 4px 4px 0 0; padding: 7px 10px; font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--blue); }
+.datastore::before { content: '🗄 '; }
+
+.sep { font-size: 10px; color: var(--text3); padding: 0 2px; }
+
+/* NODES GRID */
+.nodes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 36px; }
+.node-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.node-card.new-card { border-color: rgba(240,165,0,0.3); }
+.node-card-header { padding: 12px 14px 10px; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); }
+.node-icon { width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.node-card-title { font-size: 13px; font-weight: 600; margin-bottom: 1px; }
+.node-card-role { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.node-card-body { padding: 12px 14px; }
+.node-card-body p { color: var(--text2); font-size: 13px; line-height: 1.6; margin-bottom: 10px; }
+.key-points { display: flex; flex-direction: column; gap: 5px; }
+.key-point { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--text2); }
+.key-point::before { content: '▸'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+.new-badge { display: inline-block; background: rgba(240,165,0,0.1); border: 1px solid rgba(240,165,0,0.3); color: var(--accent); font-size: 9px; font-family: 'JetBrains Mono', monospace; padding: 1px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+.db-field { display: inline-block; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--blue); margin: 2px 2px 0 0; }
+
+.alert-box { background: rgba(248,113,113,0.05); border: 1px solid rgba(248,113,113,0.2); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start; }
+.alert-box p { font-size: 13px; color: var(--red); }
+
+.insight-box { background: rgba(240,165,0,0.05); border: 1px solid rgba(240,165,0,0.2); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 12px 16px; margin-bottom: 16px; }
+.insight-box p { font-size: 13px; color: var(--text2); }
+.insight-box strong { color: var(--accent); }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 20px; }
+.data-table th { text-align: left; padding: 8px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; font-size: 12px; }
+.data-table td:first-child { font-family: 'JetBrains Mono', monospace; color: var(--blue); font-size: 11px; }
+.data-table tr:last-child td { border-bottom: none; }
+
+.sub-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; margin-top: 24px; display: block; }
+
+.rule-box { background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px; padding: 18px 22px; margin: 16px 0; display: flex; gap: 14px; }
+.rule-num { font-family: 'Bebas Neue', sans-serif; font-size: 44px; line-height: 1; color: var(--border2); min-width: 36px; }
+.rule-body { flex: 1; }
+.rule-title { font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+.rule-desc { font-size: 13px; color: var(--text2); }
+
+.divider { height: 1px; background: var(--border); margin: 40px 0; }
+
+footer { border-top: 1px solid var(--border); padding: 28px 40px; display: flex; justify-content: space-between; align-items: center; }
+.footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--text3); letter-spacing: 2px; }
+.footer-note { font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+.back-top { position: fixed; bottom: 28px; right: 28px; background: var(--accent); color: #000; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; text-decoration: none; opacity: 0; transition: opacity 0.2s; z-index: 99; }
+.back-top.visible { opacity: 1; }
+
+.fade-in { opacity: 0; transform: translateY(14px); transition: opacity 0.4s, transform 0.4s; }
+.fade-in.visible { opacity: 1; transform: none; }
+
+.bg-teal { background: var(--teal-dim); } .bg-blue { background: var(--blue-dim); }
+.bg-purple { background: var(--purple-dim); } .bg-amber { background: var(--amber-dim); }
+.bg-red { background: var(--red-dim); } .bg-green { background: var(--green-dim); }
+.bg-gray { background: var(--gray-dim); } .bg-orange { background: var(--orange-dim); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BPMN TO-BE</div>
+  <nav>
+    <a href="#d1">Обзор процессов</a>
+    <a href="#d2">Движение денег</a>
+    <a href="#d3">Производство</a>
+  </nav>
+  <div class="badge">Столярное производство · Управленческий учёт · v2</div>
+</header>
+
+<div class="wrap">
+
+<div class="hero">
+  <div class="hero-label">TO-BE модель · версия 2 · уточнена</div>
+  <h1>Финансовый и<br><span>материальный учёт</span></h1>
+  <p>Проектная модель бизнес-процессов для столярного производства индивидуальных изделий. Цель: знать реальную себестоимость каждого заказа, контролировать движение материалов и денег в разрезе каждого заказа.</p>
+  <div class="hero-meta">
+    <div class="meta-item"><div class="meta-label">Мастеров</div><div class="meta-value">10–25 чел.</div></div>
+    <div class="meta-item"><div class="meta-label">Заказов в работе</div><div class="meta-value">15–30 шт.</div></div>
+    <div class="meta-item"><div class="meta-label">Юрлиц + касса</div><div class="meta-value">4 кошелька</div></div>
+    <div class="meta-item"><div class="meta-label">Тип учёта</div><div class="meta-value">Управленческий</div></div>
+    <div class="meta-item"><div class="meta-label">Статус</div><div class="meta-value" style="color:var(--teal)">TO-BE · v2</div></div>
+  </div>
+
+  <div class="changelog">
+    <div class="changelog-title">Изменения в версии 2</div>
+    <div class="changelog-item">Технолог добавлен в процесс сметы: проверяет технологию и материалы до финализации КП, ставит визу в системе</div>
+    <div class="changelog-item">Технолог добавлен в подготовку документации: готовит чертежи сам (сложные изделия) или проверяет работу менеджера/конструктора — виза обязательна</div>
+    <div class="changelog-item">Добавлена приёмка нач. производства между столяром и отделочником — обязательный контрольный узел перед малярней</div>
+    <div class="changelog-item">Добавлен отдельный процесс разбора брака: фиксация, причина (мастер/технолог), решение, последствия для оплаты, аналитика</div>
+    <div class="changelog-item">Уточнён источник заявки на закупку: менеджер формирует список материалов в смете → технолог ставит визу → менеджер отправляет заявку снабженцу. Хозяин процесса — менеджер на всём пути заказа</div>
+  </div>
+</div>
+
+<main>
+
+<!-- ================================================================ -->
+<!-- ДИАГРАММА 1: ОБЗОР -->
+<!-- ================================================================ -->
+<section class="section" id="d1">
+  <div class="section-header fade-in">
+    <div class="section-num">01</div>
+    <div class="section-info">
+      <div class="section-tag">Диаграмма 1 из 3</div>
+      <div class="section-title">Обзор всех бизнес-процессов</div>
+      <div class="section-desc">Общая карта от первого звонка до закрытия заказа. Шесть ключевых процессов. Узлы с ✦ — добавлены в версии 2.</div>
+    </div>
+  </div>
+
+  <div class="legend fade-in">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div><div class="legend-text">Менеджер</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div><div class="legend-text">Технолог / Конструктор</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div><div class="legend-text">Производство / Мастера</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div><div class="legend-text">Склад / Снабженец</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div><div class="legend-text">Финансы / Учёт</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div><div class="legend-text">Алерты / Брак</div></div>
+  </div>
+
+  <div class="diagram-wrap fade-in">
+    <div class="diagram-toolbar">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="diagram-name">process-overview-v2.bpmn</div>
+    </div>
+    <div class="diagram-body">
+
+      <!-- П1: Приём -->
+      <div class="bpmn-pool c-purple" style="margin-bottom:8px;">
+        <div class="pool-label">ПРОЦЕСС 1 — Приём заказа и смета · Менеджер + Технолог</div>
+        <div class="pool-content">
+          <div class="task">
+            <div class="task-title">Обращение клиента</div>
+            <div class="task-sub">звонок / мессенджер</div>
+            <span class="task-tag" style="background:var(--purple-dim);color:var(--purple)">Старт</span>
+          </div>
+          <div class="arr">→</div>
+          <div class="task">
+            <div class="task-title">Смета + список материалов</div>
+            <div class="task-sub">менеджер по шаблону</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task new" style="border-color:rgba(251,146,60,0.4);">
+            <div class="task-title" style="color:var(--orange)">Виза технолога</div>
+            <div class="task-sub">технология + материалы</div>
+            <span class="task-tag" style="background:var(--orange-dim);color:var(--orange)">NEW</span>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw" style="border-color:rgba(251,146,60,0.4);">
+            <div class="gw-inner" style="color:var(--orange)">×</div>
+          </div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>ок</span>
+          </div>
+          <div class="task">
+            <div class="task-title">КП клиенту</div>
+            <div class="task-sub">договор / счёт / аванс</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="datastore">orders · money_flow</div>
+        </div>
+      </div>
+
+      <!-- П2: Документация -->
+      <div class="bpmn-pool c-orange" style="margin-bottom:8px;">
+        <div class="pool-label">ПРОЦЕСС 2 — Подготовка документации · Менеджер + Конструктор + Технолог ✦ NEW</div>
+        <div class="pool-content">
+          <div class="task">
+            <div class="task-title">Аванс получен</div>
+            <div class="task-sub">триггер запуска</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw">
+            <div class="gw-inner">×</div>
+          </div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>просто</span>
+          </div>
+          <div class="task">
+            <div class="task-title">Менеджер готовит чертежи</div>
+            <div class="task-sub">самостоятельно</div>
+          </div>
+          <div class="sep">/</div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>сложно</span>
+          </div>
+          <div class="task" style="border-color:rgba(251,146,60,0.4);">
+            <div class="task-title" style="color:var(--orange)">Технолог готовит</div>
+            <div class="task-sub">исполнительная документация</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task new" style="border-color:rgba(251,146,60,0.4);">
+            <div class="task-title" style="color:var(--orange)">Виза технолога</div>
+            <div class="task-sub">статус: approved</div>
+            <span class="task-tag" style="background:var(--orange-dim);color:var(--orange)">NEW</span>
+          </div>
+          <div class="arr">→</div>
+          <div class="task">
+            <div class="task-title">Нач. пр-ва получает пакет</div>
+            <div class="task-sub">только с визой</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- П3: Закупки -->
+      <div class="bpmn-pool c-amber" style="margin-bottom:8px;">
+        <div class="pool-label">ПРОЦЕСС 3 — Закупки · Менеджер отправляет заявку снабженцу (с визой технолога на смете)</div>
+        <div class="pool-content">
+          <div class="task new" style="border-color:rgba(167,139,250,0.4);">
+            <div class="task-title" style="color:var(--purple)">Заявка от менеджера</div>
+            <div class="task-sub">список из сметы · виза есть</div>
+            <span class="task-tag" style="background:var(--purple-dim);color:var(--purple)">UPDATED</span>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw">
+            <div class="gw-inner">×</div>
+          </div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>нет на складе</span>
+          </div>
+          <div class="task">
+            <div class="task-title">Заказ у поставщика</div>
+            <div class="task-sub">suppliers → оплата</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task">
+            <div class="task-title">Приёмка на склад</div>
+            <div class="task-sub">lumber / lcm / consumables</div>
+          </div>
+          <div class="sep">/</div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>есть на складе</span>
+          </div>
+          <div class="task">
+            <div class="task-title">Резерв со склада</div>
+            <div class="task-sub">material → reserved</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- П4: Производство -->
+      <div class="bpmn-pool c-teal" style="margin-bottom:8px;">
+        <div class="pool-label">ПРОЦЕСС 4 — Производство · Столяр → Приёмка → Отделочник → Монтажник ✦ UPDATED</div>
+        <div class="pool-content">
+          <div class="task">
+            <div class="task-title">Наряд мастеру</div>
+            <div class="task-sub">нач. производства</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task">
+            <div class="task-title">Столяр: изготовление</div>
+            <div class="task-sub">раскрой · сборка · шлифовка</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task new" style="border-color:rgba(45,212,160,0.4);">
+            <div class="task-title" style="color:var(--teal)">Приёмка нач. пр-ва</div>
+            <div class="task-sub">перед малярней</div>
+            <span class="task-tag" style="background:var(--teal-dim);color:var(--teal)">NEW</span>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw">
+            <div class="gw-inner">×</div>
+          </div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>принято</span>
+          </div>
+          <div class="task">
+            <div class="task-title">Отделочник: ЛКМ</div>
+            <div class="task-sub">грунт · покраска · лак</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task">
+            <div class="task-title">Монтажник</div>
+            <div class="task-sub">выезд · монтаж · акт</div>
+          </div>
+          <div class="sep">↗ брак →</div>
+          <div class="task" style="border-color:rgba(248,113,113,0.3);background:var(--red-dim);">
+            <div class="task-title" style="color:var(--red)">Разбор брака</div>
+            <div class="task-sub">причина · решение</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- П5: Брак -->
+      <div class="bpmn-pool c-red" style="margin-bottom:8px;">
+        <div class="pool-label">ПРОЦЕСС 5 — Разбор брака · Нач. производства + Технолог ✦ NEW</div>
+        <div class="pool-content">
+          <div class="task" style="border-color:rgba(248,113,113,0.3);">
+            <div class="task-title">Факт брака зафиксирован</div>
+            <div class="task-sub">дефects · order_id</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw" style="border-color:rgba(248,113,113,0.4);">
+            <div class="gw-inner" style="color:var(--red)">×</div>
+          </div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>вина мастера</span>
+          </div>
+          <div class="task">
+            <div class="task-title">Переделка без доплаты</div>
+            <div class="task-sub">за счёт мастера</div>
+          </div>
+          <div class="sep">/</div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>вина технолога</span>
+          </div>
+          <div class="task">
+            <div class="task-title">Переделка с доплатой</div>
+            <div class="task-sub">отдельный наряд</div>
+          </div>
+          <div class="sep">/</div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>материал</span>
+          </div>
+          <div class="task">
+            <div class="task-title">Списание материала</div>
+            <div class="task-sub">нач. пр-ва решает</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="datastore">defects · analytics</div>
+        </div>
+      </div>
+
+      <!-- П6: Контроль + закрытие -->
+      <div class="bpmn-pool c-blue">
+        <div class="pool-label">ПРОЦЕСС 6 — Контроль себестоимости и закрытие заказа · Зам директора + Директор</div>
+        <div class="pool-content">
+          <div class="task">
+            <div class="task-title">Агрегация затрат</div>
+            <div class="task-sub">материалы + наряды + брак</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw">
+            <div class="gw-inner">×</div>
+          </div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>откл. &gt;15%</span>
+          </div>
+          <div class="task" style="border-color:rgba(248,113,113,0.3);background:var(--red-dim);">
+            <div class="task-title" style="color:var(--red)">Алерт директору</div>
+            <div class="task-sub">причина + решение</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task">
+            <div class="task-title">P&L по заказу</div>
+            <div class="task-sub">факт vs смета</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task">
+            <div class="task-title">Заказ закрыт</div>
+            <div class="task-sub">orders: status = done</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task" style="border-color:rgba(240,165,0,0.3);">
+            <div class="task-title" style="color:var(--accent)">Дашборд директора</div>
+            <div class="task-sub">P&L / маржа / брак / ФОТ</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NODES D1 -->
+  <span class="sub-label">Разбор каждого узла</span>
+  <div class="nodes-grid">
+
+    <div class="node-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-purple" style="color:var(--purple)">🧮</div>
+        <div>
+          <div class="node-card-title">Смета + список материалов</div>
+          <div class="node-card-role">Менеджер · Первый шаг к себестоимости</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Менеджер составляет смету по шаблону и одновременно формирует спецификацию материалов. Это единый документ — не два отдельных.</p>
+        <div class="key-points">
+          <div class="key-point">Список материалов — это будущая заявка снабженцу. Точность здесь напрямую влияет на себестоимость</div>
+          <div class="key-point">Цвет и некоторые детали могут быть неизвестны на момент аванса — статус «уточняется»</div>
+          <div class="key-point">Технолог проверяет до финализации — ошибка в материалах обнаруживается до закупки, а не на производстве</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">orders.estimated_cost</span>
+          <span class="db-field">orders.material_spec</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-orange" style="color:var(--orange)">✅</div>
+        <div>
+          <div class="node-card-title">Виза технолога на смету <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Технолог · Контроль до КП клиенту</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Технолог проверяет технологическую правильность сметы и корректность списка материалов. Без визы КП клиенту не отправляется.</p>
+        <div class="key-points">
+          <div class="key-point">Статус в системе меняется: draft → tech_approved</div>
+          <div class="key-point">Если нашёл ошибку — возвращает менеджеру с комментарием, не правит сам</div>
+          <div class="key-point">Только после визы технолога менеджер финализирует КП и выставляет счёт</div>
+          <div class="key-point">Это первая точка влияния технолога на качество — до денег и до производства</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">orders.status = tech_approved</span>
+          <span class="db-field">orders.tech_approved_by</span>
+          <span class="db-field">orders.tech_approved_at</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-orange" style="color:var(--orange)">📐</div>
+        <div>
+          <div class="node-card-title">Подготовка документации <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Менеджер / Конструктор / Технолог</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>После получения аванса — параллельный процесс с закупками. Чертежи и исполнительная документация готовятся до запуска в производство.</p>
+        <div class="key-points">
+          <div class="key-point">Простые изделия: менеджер готовит сам, технолог проверяет и ставит визу</div>
+          <div class="key-point">Сложные изделия: технолог сам готовит исполнительную документацию для мастера</div>
+          <div class="key-point">Конструктор привлекается при необходимости — зависит от типа заказа</div>
+          <div class="key-point">Нач. производства получает пакет документов только с визой технолога — жёсткое правило</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">orders.docs_status = approved</span>
+          <span class="db-field">orders.docs_approved_by</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-amber" style="color:var(--amber)">📋</div>
+        <div>
+          <div class="node-card-title">Заявка снабженцу <span class="new-badge">UPDATED</span></div>
+          <div class="node-card-role">Менеджер → Снабженец · Хозяин процесса — менеджер</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Менеджер сопровождает заказ от начала до конца — он и отправляет заявку снабженцу. Технолог не отправляет заявку сам: его задача была поставить визу на смете раньше.</p>
+        <div class="key-points">
+          <div class="key-point">Менеджер формирует заявку из спецификации сметы — виза технолога уже стоит, повторного согласования не нужно</div>
+          <div class="key-point">Снабженец проверяет склад: что есть — резервирует, что нет — закупает у поставщика</div>
+          <div class="key-point">Каждая позиция привязана к order_id — закупка автоматически ложится в себестоимость заказа</div>
+          <div class="key-point">Никто не может заказать в обход — только через заявку менеджера в системе</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">purchase_requests.order_id</span>
+          <span class="db-field">purchase_requests.created_by</span>
+          <span class="db-field">purchase_requests.tech_visa_confirmed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-teal" style="color:var(--teal)">🔎</div>
+        <div>
+          <div class="node-card-title">Приёмка нач. производства <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Нач. производства · Между столяром и малярней</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Обязательная точка контроля после столярных работ и до передачи в малярку. Обнаруженный здесь брак дешевле исправить чем после покраски.</p>
+        <div class="key-points">
+          <div class="key-point">Проверяет геометрию, сборку, соответствие чертежам и спецификации</div>
+          <div class="key-point">Принято → изделие идёт к отделочнику</div>
+          <div class="key-point">Брак → запускается процесс разбора: причина, решение, исправление</div>
+          <div class="key-point">Технолог может быть привлечён к приёмке на сложных изделиях</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">production_stages.qc_status</span>
+          <span class="db-field">production_stages.qc_by</span>
+          <span class="db-field">production_stages.qc_at</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-red" style="color:var(--red)">🚨</div>
+        <div>
+          <div class="node-card-title">Процесс разбора брака <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Нач. производства + Технолог · Аналитика качества</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Каждый факт брака фиксируется в системе. Через 3–6 месяцев у вас будет аналитика: кто ошибается, по каким изделиям, как часто.</p>
+        <div class="key-points">
+          <div class="key-point">Вина мастера: исправляет бесплатно, фиксируется в карточке мастера</div>
+          <div class="key-point">Вина технолога: исправление оплачивается отдельным нарядом, влияет на премию технолога</div>
+          <div class="key-point">Списание материала: решает нач. производства, при необходимости с технологом</div>
+          <div class="key-point">Премия технолога: % за отсутствие брака по его вине — считается автоматически из базы</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">defects.order_id</span>
+          <span class="db-field">defects.fault_type</span>
+          <span class="db-field">defects.responsible_id</span>
+          <span class="db-field">defects.resolution</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================================================================ -->
+<!-- ДИАГРАММА 2: ДВИЖЕНИЕ ДЕНЕГ -->
+<!-- ================================================================ -->
+<section class="section" id="d2">
+  <div class="section-header fade-in">
+    <div class="section-num">02</div>
+    <div class="section-info">
+      <div class="section-tag">Диаграмма 2 из 3</div>
+      <div class="section-title">Движение денег — 4 кошелька</div>
+      <div class="section-desc">Все поступления и расходы привязаны к заказам. Три юрлица плюс касса. Аналитика свободного остатка и прогноз поступлений для директора.</div>
+    </div>
+  </div>
+
+  <div class="alert-box fade-in">
+    <div style="font-size:16px;flex-shrink:0;">⚡</div>
+    <p>Ключевое правило: <strong>каждая транзакция = order_id + wallet_id + legal_entity_id.</strong> Без этих трёх полей невозможно знать себестоимость заказа и остаток по кошельку.</p>
+  </div>
+
+  <div class="diagram-wrap fade-in">
+    <div class="diagram-toolbar">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="diagram-name">money-flow-v2.bpmn</div>
+    </div>
+    <div class="diagram-body">
+
+      <div class="bpmn-pool c-teal" style="margin-bottom:8px;">
+        <div class="pool-label">ПОСТУПЛЕНИЯ — все привязаны к order_id</div>
+        <div class="pool-content">
+          <div class="task"><div class="task-title">Аванс 50–70%</div><div class="task-sub">при старте заказа</div><span class="task-tag" style="background:var(--teal-dim);color:var(--teal)">IN</span></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">Промежуточный</div><div class="task-sub">25% по договорённости</div><span class="task-tag" style="background:var(--teal-dim);color:var(--teal)">IN</span></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">Финальный платёж</div><div class="task-sub">перед отгрузкой / монтаж</div><span class="task-tag" style="background:var(--teal-dim);color:var(--teal)">IN</span></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">Доп. позиции</div><div class="task-sub">отдельный счёт</div><span class="task-tag" style="background:var(--teal-dim);color:var(--teal)">IN</span></div>
+          <div class="arr">→</div>
+          <div class="datastore">money_flow</div>
+        </div>
+      </div>
+
+      <div class="bpmn-pool c-purple" style="margin-bottom:8px;">
+        <div class="pool-label">4 КОШЕЛЬКА — независимые балансы</div>
+        <div class="pool-content">
+          <div class="task"><div class="task-title">Юрлицо 1</div><div class="task-sub">расчётный счёт</div></div>
+          <div class="sep">|</div>
+          <div class="task"><div class="task-title">Юрлицо 2</div><div class="task-sub">расчётный счёт</div></div>
+          <div class="sep">|</div>
+          <div class="task"><div class="task-title">Юрлицо 3</div><div class="task-sub">расчётный счёт</div></div>
+          <div class="sep">|</div>
+          <div class="task" style="border-color:rgba(251,191,36,0.3);background:var(--amber-dim);">
+            <div class="task-title" style="color:var(--amber)">Касса наличных</div>
+            <div class="task-sub">общая для всех</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bpmn-pool c-red" style="margin-bottom:8px;">
+        <div class="pool-label">РАСХОДЫ — с привязкой к заказу или статье</div>
+        <div class="pool-content">
+          <div class="task"><div class="task-title">Закупка материалов</div><div class="task-sub">lumber / lcm / расходники</div><span class="task-tag" style="background:var(--red-dim);color:var(--red)">OUT</span></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">ФОТ мастеров</div><div class="task-sub">наряды → зарплата</div><span class="task-tag" style="background:var(--red-dim);color:var(--red)">OUT</span></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">ФОТ технолога</div><div class="task-sub">ставка + премия за качество</div><span class="task-tag" style="background:var(--red-dim);color:var(--red)">OUT</span></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">Накладные</div><div class="task-sub">аренда / доставка / прочее</div><span class="task-tag" style="background:var(--red-dim);color:var(--red)">OUT</span></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">Списание брака</div><div class="task-sub">defects → материал</div><span class="task-tag" style="background:var(--red-dim);color:var(--red)">NEW</span></div>
+        </div>
+      </div>
+
+      <div class="bpmn-pool c-blue">
+        <div class="pool-label">АНАЛИТИКА ДИРЕКТОРА — в реальном времени</div>
+        <div class="pool-content">
+          <div class="task"><div class="task-title">Остаток по кошелькам</div><div class="task-sub">4 виджета реального времени</div></div>
+          <div class="sep">·</div>
+          <div class="task"><div class="task-title">Свободный остаток</div><div class="task-sub">касса − обязательства</div></div>
+          <div class="sep">·</div>
+          <div class="task"><div class="task-title">Прогноз 30/60/90 дн.</div><div class="task-sub">по графику заказов</div></div>
+          <div class="sep">·</div>
+          <div class="task"><div class="task-title">Дебиторка</div><div class="task-sub">кто должен / просрочено</div></div>
+          <div class="sep">·</div>
+          <div class="task"><div class="task-title">Стоимость брака</div><div class="task-sub">по месяцу / заказу</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <span class="sub-label">Роли и права доступа</span>
+  <table class="data-table fade-in">
+    <thead>
+      <tr><th>Роль</th><th>Видит</th><th>Может делать</th><th>Не видит</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Директор</td><td>Все кошельки, весь P&L, дашборд, аналитика брака</td><td>Всё + настройка порогов</td><td>—</td></tr>
+      <tr><td>Зам директора</td><td>Все движения, заказы, склад</td><td>Вносить операции, закрывать заказы, списывать</td><td>Настройки системы</td></tr>
+      <tr><td>Менеджер</td><td>Свои заказы, поступления по ним, статус визы технолога</td><td>Создавать КП, фиксировать оплаты, заявки на закупку</td><td>Чужие заказы, общий баланс</td></tr>
+      <tr><td>Технолог</td><td>Все заказы (тех. часть), дефекты, своя статистика брака</td><td>Ставить визу, создавать документацию, фиксировать брак</td><td>Финансовый баланс, суммы</td></tr>
+      <tr><td>Нач. производства</td><td>Все заказы в производстве, склад, наряды, брак</td><td>Наряды, списания, приёмка, решение по браку</td><td>Баланс кошельков, зарплаты</td></tr>
+      <tr><td>Снабженец</td><td>Заявки на закупку, поставщики, остатки склада</td><td>Заказывать у поставщиков, принимать на склад</td><td>Баланс, зарплаты, P&L</td></tr>
+    </tbody>
+  </table>
+
+  <span class="sub-label">Разбор ключевых узлов</span>
+  <div class="nodes-grid">
+
+    <div class="node-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-teal" style="color:var(--teal)">💰</div>
+        <div>
+          <div class="node-card-title">Гибкая схема оплаты</div>
+          <div class="node-card-role">Менеджер · Фиксация графика при создании заказа</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>При создании заказа менеджер фиксирует согласованную схему. Система напоминает о следующем платеже и отслеживает дебиторку.</p>
+        <div class="key-points">
+          <div class="key-point">50/50: аванс при старте, остаток перед отгрузкой — стандарт</div>
+          <div class="key-point">50/25/25: аванс, в процессе, после монтажа</div>
+          <div class="key-point">Монтаж всегда отдельной строкой — для корректного P&L по типу работ</div>
+          <div class="key-point">Допы добавляются отдельными счетами, не пересчитывают исходную смету</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-blue" style="color:var(--blue)">🔓</div>
+        <div>
+          <div class="node-card-title">Свободный остаток</div>
+          <div class="node-card-role">Директор · Сколько можно взять на прибыль</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Решает конкретную боль: «была 100% предоплата, деньги потрачены — не знаю сколько можно взять на прибыль».</p>
+        <div class="key-points">
+          <div class="key-point">Свободный остаток = Касса − Авансы по незакрытым заказам − Зарезервировано под закупки</div>
+          <div class="key-point">«Зарезервированные» деньги видны отдельно от реально свободных</div>
+          <div class="key-point">Прогноз: когда и сколько поступит по текущим заказам на 30/60/90 дней</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-red" style="color:var(--red)">💸</div>
+        <div>
+          <div class="node-card-title">Стоимость брака <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Директор · Скрытый расход на качество</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Списанные из-за брака материалы и повторные наряды по вине технолога — отдельная статья расходов, видная директору.</p>
+        <div class="key-points">
+          <div class="key-point">Ежемесячная сумма потерь от брака — видно растёт или снижается</div>
+          <div class="key-point">Разбивка: вина мастера vs вина технолога</div>
+          <div class="key-point">Влияет на расчёт премии технолога автоматически</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-orange" style="color:var(--orange)">🏆</div>
+        <div>
+          <div class="node-card-title">Премия технолога <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Технолог · Мотивация на качество</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Премия технолога автоматически считается из базы дефектов. Чем меньше брака по его вине — тем выше премия за период.</p>
+        <div class="key-points">
+          <div class="key-point">База для расчёта: defects.fault_type = 'technologist'</div>
+          <div class="key-point">Период расчёта: месяц или квартал — настраивается</div>
+          <div class="key-point">Директор видит: технолог принял X заказов, браков Y, % брака Z</div>
+          <div class="key-point">Прозрачность для самого технолога — он сам видит свою статистику</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">defects.fault_type</span>
+          <span class="db-field">tech_bonus.period</span>
+          <span class="db-field">tech_bonus.defect_count</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================================================================ -->
+<!-- ДИАГРАММА 3: ПРОИЗВОДСТВО -->
+<!-- ================================================================ -->
+<section class="section" id="d3">
+  <div class="section-header fade-in">
+    <div class="section-num">03</div>
+    <div class="section-info">
+      <div class="section-tag">Диаграмма 3 из 3</div>
+      <div class="section-title">Производство — наряды, материалы, брак, инструмент</div>
+      <div class="section-desc">Три специализации мастеров. Обязательная приёмка перед малярней. Разбор брака с аналитикой. Учёт инструмента. Узлы с ✦ — новые в v2.</div>
+    </div>
+  </div>
+
+  <div class="insight-box fade-in">
+    <p><strong>Ключевое изменение v2:</strong> появилась обязательная точка контроля между столяром и отделочником. Брак после покраски стоит на порядок дороже чем брак до неё. Приёмка нач. производства — это защита от самых дорогих ошибок.</p>
+  </div>
+
+  <div class="diagram-wrap fade-in">
+    <div class="diagram-toolbar">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <div class="diagram-name">production-v2.bpmn</div>
+    </div>
+    <div class="diagram-body">
+
+      <div class="bpmn-pool c-blue" style="margin-bottom:8px;">
+        <div class="pool-label">НАРЯД — Нач. производства (получает пакет только с визой технолога)</div>
+        <div class="pool-content">
+          <div class="task new" style="border-color:rgba(251,146,60,0.4);">
+            <div class="task-title" style="color:var(--orange)">Пакет с визой технолога</div>
+            <div class="task-sub">чертежи + спецификация</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task">
+            <div class="task-title">Наряд создан</div>
+            <div class="task-sub">order_id · мастер · операция</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw"><div class="gw-inner">+</div></div>
+          <div class="arr">→</div>
+          <div class="task"><div class="task-title">Столяр</div><div class="task-sub">раскрой · сборка</div></div>
+          <div class="sep">//</div>
+          <div class="task"><div class="task-title">Снабженец</div><div class="task-sub">материалы готовит</div></div>
+        </div>
+      </div>
+
+      <div class="bpmn-pool c-teal" style="margin-bottom:8px;">
+        <div class="pool-label">СТОЛЯР → ПРИЁМКА → ОТДЕЛОЧНИК · Обязательный контроль перед малярней ✦ UPDATED</div>
+        <div class="pool-content">
+          <div class="task"><div class="task-title">Столяр: работа</div><div class="task-sub">наряд · таймер · материалы</div></div>
+          <div class="arr">→</div>
+          <div class="task new" style="border-color:rgba(45,212,160,0.4);">
+            <div class="task-title" style="color:var(--teal)">Приёмка нач. пр-ва</div>
+            <div class="task-sub">геометрия · сборка · чертёж</div>
+            <span class="task-tag" style="background:var(--teal-dim);color:var(--teal)">NEW</span>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw"><div class="gw-inner">×</div></div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>принято</span>
+          </div>
+          <div class="task"><div class="task-title">Отделочник: ЛКМ</div><div class="task-sub">грунт · покраска · лак</div></div>
+          <div class="arr">→</div>
+          <div class="task"><div class="task-title">Монтажник</div><div class="task-sub">выезд · монтаж · акт</div></div>
+          <div class="sep">↗ брак →</div>
+          <div class="task" style="background:var(--red-dim);border-color:rgba(248,113,113,0.3);">
+            <div class="task-title" style="color:var(--red)">Разбор брака</div>
+            <div class="task-sub">см. процесс 5</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bpmn-pool c-red" style="margin-bottom:8px;">
+        <div class="pool-label">РАЗБОР БРАКА — Нач. производства + Технолог ✦ NEW</div>
+        <div class="pool-content">
+          <div class="task" style="border-color:rgba(248,113,113,0.3);">
+            <div class="task-title">Брак зафиксирован</div>
+            <div class="task-sub">defects: тип · описание</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="gw" style="border-color:rgba(248,113,113,0.4);"><div class="gw-inner" style="color:var(--red)">×</div></div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>вина мастера</span>
+          </div>
+          <div class="task"><div class="task-title">Без доплаты</div><div class="task-sub">запись в карточку</div></div>
+          <div class="sep">/</div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>вина технолога</span>
+          </div>
+          <div class="task"><div class="task-title">Новый наряд + оплата</div><div class="task-sub">−% к премии технолога</div></div>
+          <div class="sep">/</div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>списание</span>
+          </div>
+          <div class="task"><div class="task-title">Списание материала</div><div class="task-sub">нач. пр-ва решает</div></div>
+          <div class="arr">→</div>
+          <div class="datastore">defects · analytics</div>
+        </div>
+      </div>
+
+      <div class="bpmn-pool c-green" style="margin-bottom:8px;">
+        <div class="pool-label">ФИКСАЦИЯ ВРЕМЕНИ И ОПЛАТА — по каждому наряду</div>
+        <div class="pool-content">
+          <div class="task"><div class="task-title">Старт таймера</div><div class="task-sub">work_orders.started_at</div></div>
+          <div class="arr">→</div>
+          <div class="task"><div class="task-title">Финиш таймера</div><div class="task-sub">work_orders.finished_at</div></div>
+          <div class="arr">→</div>
+          <div class="gw"><div class="gw-inner">×</div></div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>сдельщик</span>
+          </div>
+          <div class="task"><div class="task-title">Ставка за наряд</div><div class="task-sub">зафиксирована заранее</div></div>
+          <div class="sep">/</div>
+          <div class="arr-labeled">
+            <div class="arr">→</div>
+            <span>почасовик</span>
+          </div>
+          <div class="task"><div class="task-title">Часы × ставка</div><div class="task-sub">автоматически</div></div>
+          <div class="sep">↗ факт&gt;норма →</div>
+          <div class="task" style="border-color:rgba(240,165,0,0.3);"><div class="task-title" style="color:var(--accent)">Доплата</div><div class="task-sub">утверждает директор</div></div>
+        </div>
+      </div>
+
+      <div class="bpmn-pool c-amber" style="margin-bottom:8px;">
+        <div class="pool-label">СПИСАНИЕ МАТЕРИАЛОВ — Нач. производства, привязка к order_id</div>
+        <div class="pool-content">
+          <div class="task"><div class="task-title">Пиломатериал</div><div class="task-sub">lumber: м³ · порода</div></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">ЛКМ</div><div class="task-sub">lcm: тип · литры / кг</div></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">Расходники</div><div class="task-sub">consumables: шт / м</div></div>
+          <div class="arr">+</div>
+          <div class="task"><div class="task-title">Комплектующие</div><div class="task-sub">consumables: шт</div></div>
+          <div class="arr">+</div>
+          <div class="task" style="border-color:rgba(248,113,113,0.3);background:var(--red-dim);">
+            <div class="task-title" style="color:var(--red)">Списание брака</div>
+            <div class="task-sub">defects.material_loss</div>
+          </div>
+          <div class="arr">→</div>
+          <div class="task" style="background:var(--gray-dim);">
+            <div class="task-title">Остатки → склад</div>
+            <div class="task-sub">тег: остаток от заказа №</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bpmn-pool c-gray">
+        <div class="pool-label">ИНСТРУМЕНТ — Нач. производства</div>
+        <div class="pool-content">
+          <div class="task"><div class="task-title">Закреплённый</div><div class="task-sub">мастер · состояние</div></div>
+          <div class="sep">|</div>
+          <div class="task"><div class="task-title">Общий (выдача)</div><div class="task-sub">кому · когда · возврат</div></div>
+          <div class="sep">|</div>
+          <div class="task" style="border-color:rgba(251,191,36,0.3);background:var(--amber-dim);">
+            <div class="task-title" style="color:var(--amber)">В ремонте</div>
+            <div class="task-sub">status = repair</div>
+          </div>
+          <div class="sep">|</div>
+          <div class="task" style="border-color:rgba(248,113,113,0.3);background:var(--red-dim);">
+            <div class="task-title" style="color:var(--red)">Списание</div>
+            <div class="task-sub">write_off_date + акт</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <span class="sub-label">Структура таблиц БД</span>
+  <table class="data-table fade-in">
+    <thead>
+      <tr><th>Таблица</th><th>Ключевые поля</th><th>Связь</th><th>Кто заполняет</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>orders</td><td>id, client_id, status, estimated_cost, actual_cost, margin, tech_approved_by, docs_status, closed_at</td><td>Корень</td><td>Менеджер</td></tr>
+      <tr><td>money_flow</td><td>id, order_id, wallet_id, legal_entity_id, type, amount, category, date</td><td>→ orders</td><td>Бухгалтер / Зам</td></tr>
+      <tr><td>purchase_requests</td><td>id, order_id, material, qty, unit, tech_visa_confirmed, created_by, status, supplier_id</td><td>→ orders</td><td>Менеджер → Снабженец</td></tr>
+      <tr><td>lumber</td><td>id, order_id, species, grade, volume_m3, cost_per_m3, write_off_date</td><td>→ orders</td><td>Нач. производства</td></tr>
+      <tr><td>lcm_materials</td><td>id, order_id, name, type, quantity, unit, cost_per_unit</td><td>→ orders</td><td>Нач. производства</td></tr>
+      <tr><td>consumables</td><td>id, order_id, name, quantity, unit, cost_per_unit</td><td>→ orders</td><td>Нач. производства</td></tr>
+      <tr><td>work_orders</td><td>id, order_id, master_id, role, operation, started_at, finished_at, hours_planned, hours_actual, rate, total_pay</td><td>→ orders, → masters</td><td>Нач. производства / Мастер</td></tr>
+      <tr><td>defects <span class="new-badge">NEW</span></td><td>id, order_id, stage, description, fault_type (master/technologist), resolution, material_loss, responsible_id, detected_at</td><td>→ orders, → work_orders</td><td>Нач. производства / Технолог</td></tr>
+      <tr><td>production_stages <span class="new-badge">NEW</span></td><td>id, order_id, stage, qc_status, qc_by, qc_at, notes</td><td>→ orders</td><td>Нач. производства</td></tr>
+      <tr><td>tools</td><td>id, name, assigned_to, status (active/repair/written_off), purchase_date, cost, write_off_date</td><td>→ masters</td><td>Нач. производства</td></tr>
+    </tbody>
+  </table>
+
+  <span class="sub-label">Разбор ключевых узлов</span>
+  <div class="nodes-grid">
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-teal" style="color:var(--teal)">🔎</div>
+        <div>
+          <div class="node-card-title">Приёмка перед малярней <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Нач. производства · Самая дешёвая точка выявления брака</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Исправить брак до покраски — это переделать часть. Исправить после — это снять краску, переделать, покрасить заново. Разница в цене — 5–10 раз.</p>
+        <div class="key-points">
+          <div class="key-point">Проверяет: геометрия, сборка, соответствие чертежам, зазоры, фурнитура</div>
+          <div class="key-point">Принято → изделие идёт к отделочнику, статус обновляется</div>
+          <div class="key-point">Брак → фиксируется тип, описание, фото, запускается разбор причин</div>
+          <div class="key-point">При сложных изделиях технолог может присутствовать на приёмке</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">production_stages.stage = pre_paint</span>
+          <span class="db-field">production_stages.qc_status</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-red" style="color:var(--red)">🚨</div>
+        <div>
+          <div class="node-card-title">Разбор брака <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Нач. производства + Технолог · Аналитика и ответственность</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Каждый факт брака — это данные. Через несколько месяцев видно: кто ошибается, на каком этапе, по каким изделиям, какова цена ошибок.</p>
+        <div class="key-points">
+          <div class="key-point">Вина мастера: исправляет бесплатно, фиксируется в его карточке</div>
+          <div class="key-point">Вина технолога: отдельный наряд с оплатой, идёт в расчёт премии</div>
+          <div class="key-point">Нач. производства решает: переделать или списать материал — привлекает технолога по необходимости</div>
+          <div class="key-point">Списанный материал фиксируется в себестоимости заказа отдельной строкой</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">defects.fault_type</span>
+          <span class="db-field">defects.resolution</span>
+          <span class="db-field">defects.material_loss</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card new-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-orange" style="color:var(--orange)">📐</div>
+        <div>
+          <div class="node-card-title">Технолог в производстве <span class="new-badge">NEW</span></div>
+          <div class="node-card-role">Технолог · Виза + документация + разбор брака</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Технолог участвует на трёх этапах: смета, документация, и разбор брака. Его оценка влияет на принятие решения при сложных случаях.</p>
+        <div class="key-points">
+          <div class="key-point">При сложных изделиях готовит исполнительную документацию сам — мастер получает готовое решение</div>
+          <div class="key-point">При приёмке сложных изделий может присутствовать вместе с нач. производства</div>
+          <div class="key-point">При браке: если причина в его документации — несёт ответственность через систему премий</div>
+          <div class="key-point">Видит свою статистику брака в реальном времени — мотивирован снижать ошибки</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="node-card fade-in">
+      <div class="node-card-header">
+        <div class="node-icon bg-green" style="color:var(--green)">⏱</div>
+        <div>
+          <div class="node-card-title">Фиксация времени мастера</div>
+          <div class="node-card-role">Мастер · Данные для будущих смет</div>
+        </div>
+      </div>
+      <div class="node-card-body">
+        <p>Сейчас: мастер жалуется на доплату постфактум. TO-BE: каждая операция каждого наряда имеет старт и финиш.</p>
+        <div class="key-points">
+          <div class="key-point">Сдельщик: ставка за наряд зафиксирована до начала, доплата только с утверждения</div>
+          <div class="key-point">Почасовик: часы × ставка считаются автоматически</div>
+          <div class="key-point">Через 20 заказов: реальная трудоёмкость по типу изделия — менеджер считает следующую смету на фактических данных</div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="db-field">work_orders.hours_planned</span>
+          <span class="db-field">work_orders.hours_actual</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <span class="sub-label">Четыре главных правила системы</span>
+
+  <div class="rule-box fade-in">
+    <div class="rule-num">1</div>
+    <div class="rule-body">
+      <div class="rule-title">Без визы технолога — нет КП и нет производства</div>
+      <div class="rule-desc">Технолог ставит визу дважды: на смете (проверяет материалы и технологию) и на документации (проверяет чертежи). Нач. производства получает пакет только с двумя визами. Это исключает ошибки дизайна до запуска в работу.</div>
+    </div>
+  </div>
+
+  <div class="rule-box fade-in">
+    <div class="rule-num">2</div>
+    <div class="rule-body">
+      <div class="rule-title">Каждая операция привязана к заказу</div>
+      <div class="rule-desc">Любое движение материала, денег или времени мастера имеет order_id. Без этого невозможно узнать реальную себестоимость. Это фундамент — без него всё остальное не работает.</div>
+    </div>
+  </div>
+
+  <div class="rule-box fade-in">
+    <div class="rule-num">3</div>
+    <div class="rule-body">
+      <div class="rule-title">Нет заявки от менеджера — нет закупки</div>
+      <div class="rule-desc">Менеджер сопровождает заказ от первого звонка до сдачи клиенту. Он и отправляет заявку снабженцу — на основе сметы с визой технолога. Снабженец не получает задания от технолога напрямую. Это исключает параллельные закупки в обход системы.</div>
+    </div>
+  </div>
+
+  <div class="rule-box fade-in">
+    <div class="rule-num">4</div>
+    <div class="rule-body">
+      <div class="rule-title">Каждый факт брака фиксируется с указанием причины</div>
+      <div class="rule-desc">Брак — это данные, а не инцидент. Причина (мастер/технолог), этап, описание, стоимость потерь. Через квартал директор видит реальную картину качества и может управлять ею через систему премий.</div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+</div>
+
+<footer>
+  <div class="footer-logo">BPMN TO-BE v2 · Столярное производство</div>
+  <div class="footer-note">Управленческий учёт · Не для налоговой · Версия 2</div>
+</footer>
+
+<a href="#" class="back-top" id="backTop">↑</a>
+
+<script>
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const l = document.querySelector(`nav a[href="#${e.target.id}"]`);
+      if (l) l.classList.add('active');
+    }
+  });
+}, { rootMargin: '-40% 0px -40% 0px' });
+sections.forEach(s => observer.observe(s));
+
+const fadeEls = document.querySelectorAll('.fade-in');
+const fadeObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); fadeObs.unobserve(e.target); } });
+}, { rootMargin: '0px 0px -50px 0px' });
+fadeEls.forEach(el => fadeObs.observe(el));
+
+const backTop = document.getElementById('backTop');
+window.addEventListener('scroll', () => backTop.classList.toggle('visible', window.scrollY > 400));
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
